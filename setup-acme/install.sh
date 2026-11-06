@@ -18,6 +18,7 @@ mkdir -p /etc/acme.sh
 acme.sh --config-home /etc/acme.sh \
         --server letsencrypt \
         --issue \
+        --force \
         --dns dns_infomaniak \
         -d "$ACME_DOMAIN" -d "*.$ACME_DOMAIN"
 
