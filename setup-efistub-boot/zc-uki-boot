@@ -11,6 +11,6 @@ UKI_SECONDARY=$( ls -t1 /boot/efi/EFI/Linux/ | head -n2 | tail -n1 )
 mkdir -p /boot/efi/EFI/BOOT
 cp "/boot/efi/EFI/Linux/${UKI_PRIMARY}" /boot/efi/EFI/BOOT/BOOTX64.efi
 
-efibootmgr --create --disk /dev/sda1 --label 'Debian Primary EFI Stub UKI' --loader "/EFI/Linux/${UKI_PRIMARY}" -q
+efibootmgr --create --disk /dev/sda1 --label 'Debian Primary EFI Stub UKI' --loader "/boot/efi/EFI/BOOT/BOOTX64.efi" -q
 efibootmgr --create --disk /dev/sda1 --label 'Debian Secondary EFI Stub UKI' --loader "/EFI/Linux/${UKI_SECONDARY}" -q
 efibootmgr -o 0000,0001
