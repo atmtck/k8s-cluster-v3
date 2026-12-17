@@ -39,6 +39,7 @@ spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: longhorn-default
+  volumeName: minecraft-data-pv
   resources:
     requests:
       storage: 20Gi
