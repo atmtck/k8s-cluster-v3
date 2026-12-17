@@ -1,23 +1,40 @@
-# richiede di aver registrato un token api infomaniak sul cluster con il comando:
-# kubectl create secret generic infomaniak-api-token --from-literal=token="$(cat /usr/local/etc/infomaniak_api_token)"
+# richiede di aver registrato un token api infomaniak nel namespace dns-controller
+# con il comando:
+# kubectl -n dns-controller create secret generic infomaniak-api-token --from-literal=token="$(cat /usr/local/etc/infomaniak_api_token)"
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dns-controller
+  namespace: dns-controller
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: dns-controller-pod-reader
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: dns-controller-view
+  name: dns-controller-pod-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: dns-controller-pod-reader
 subjects:
   - kind: ServiceAccount
-    name: default
-    namespace: default
-roleRef:
-  kind: ClusterRole
-  name: view
-  apiGroup: rbac.authorization.k8s.io
+    name: dns-controller
+    namespace: dns-controller
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: dns-controller-deployment
+  namespace: dns-controller
 spec:
   replicas: 1
   strategy:
@@ -30,6 +47,8 @@ spec:
       labels:
         app: dns-controller
     spec:
+      serviceAccountName: dns-controller
+      automountServiceAccountToken: true
       tolerations:
         - key: "node.kubernetes.io/unreachable"
           operator: "Exists"
@@ -103,10 +122,10 @@ spec:
                     -H "Authorization: Bearer $TOKEN" \
                     -H "Content-Type: application/json" \
                     -d '{
-                    "source": "'$NAME'",
-                    "target": "'$NODE'",
-                    "ttl": "60",
-                    "type": "CNAME"
+                        "source": "'$NAME'",
+                        "target": "'$NODE'",
+                        "ttl": "60",
+                        "type": "CNAME"
                     }' \
                     "https://api.infomaniak.com/2/zones/${ZONE}/records" | jq
                   fi

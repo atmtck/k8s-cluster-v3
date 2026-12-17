@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: website-deployment
+  namespace: website
 spec:
   replicas: 1
   strategy:
@@ -17,6 +18,7 @@ spec:
         dns.custom/name: "www"
         dns.custom/zone: "atmtc.eu"
     spec:
+      automountServiceAccountToken: false
       hostNetwork: true
       volumes:
         - name: website-certs-volume
