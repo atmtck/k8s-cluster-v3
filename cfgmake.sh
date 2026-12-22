@@ -23,8 +23,10 @@ printf '%s\n' "$( cat cluster_config.csv | tail -n +2 )" | while IFS=, read -r h
     public_env_file="env/$hostname.$domain.env.public"
     private_env_file="env/$hostname.$domain.env.private"
     mkdir -p env
+    chmod 700 env
     > $public_env_file
     > $private_env_file
+    chmod 600 $private_env_file
     printf 'NODE_HOSTNAME="%s"\n'        "$hostname.$domain"                  >> $public_env_file
     printf 'WG_ADDRESS="%s"\n'           "$wg_address"                        >> $public_env_file
     printf 'POD_SUBNET="%s"\n'           "$pod_subnet"                        >> $public_env_file

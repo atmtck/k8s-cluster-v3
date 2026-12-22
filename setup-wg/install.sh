@@ -33,5 +33,7 @@ for host_public_config in $( find /usr/local/etc/env/ -name '*.public' -type f |
     fi
 done
 
+chmod 600 "$output_file"
+
 apt install -y --no-install-recommends --no-install-suggests wireguard-tools
 systemctl enable wg-quick@wg0

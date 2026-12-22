@@ -70,7 +70,9 @@ mount "$target_esp" "$chroot_folder/boot/efi"
 
 # copia file environment
 mkdir -p "$chroot_folder/usr/local/etc/env"
+chmod 700 "$chroot_folder/usr/local/etc/env"
 cp "env/$chosen_host.env.private" env/*.public "$chroot_folder/usr/local/etc/env/"
+chmod 600 "$chroot_folder/usr/local/etc/env/"*.env.private
 
 
 # chroot prep
