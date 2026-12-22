@@ -205,6 +205,10 @@ spec:
               ### download e lancio server.jar
 
               META_URL=$(curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r '.latest.release as $r | .versions[] | select(.id == $r) | .url')
-              curl -o server.jar $(curl -s "$META_URL" | jq -r '.downloads.server.url')
+              VERSION_JSON=$(curl -s "$META_URL")
+              SERVER_URL=$( printf '%s' "$VERSION_JSON" | jq -r '.downloads.server.url' )
+              SERVER_SHA1=$( printf '%s' "$VERSION_JSON" | jq -r '.downloads.server.sha1' )
+              curl -o server.jar "$SERVER_URL"
+              printf '%s  server.jar\n' "$SERVER_SHA1" | sha1sum -c - || exit 1
 
               exec java -Xms2G -Xmx2G -XX:+UseTransparentHugePages -jar server.jar nogui
